@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔢 Number Guessing Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #2b1828 0%, #522948 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 2rem;
+            padding: 2rem;
+            max-width: 550px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .game-container:hover {
+            transform: translateY(-5px);
+        }
+
+        h1 {
+            font-size: 2rem;
+            text-align: center;
+            background: linear-gradient(135deg, #0cb845 0%, #1fb137 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .instructions {
+            text-align: center;
+            color: #555;
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .guess-input {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            font-size: 1.2rem;
+            border: 2px solid #c00f0f;
+            border-radius: 0.8rem;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .guess-input:focus {
+            outline: none;
+            border-color: #8d8c37;
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.2);
+        }
+
+        .guess-input:disabled {
+            background-color: #d60707;
+            color: #999;
+            border-color: #ccc;
+        }
+
+        .guess-input.winner {
+            background-color: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .play-again-btn {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: rgb(217, 255, 0);
+            border: none;
+            padding: 0.8rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            display: none;
+        }
+
+        .play-again-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .message-area {
+            padding: 1rem;
+            border-radius: 0.8rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .message-too-high {
+            background-color: #ffebee;
+            color: #c62828;
+            border-left: 4px solid #c62828;
+        }
+
+        .message-too-low {
+            background-color: #e3f2fd;
+            color: #1565c0;
+            border-left: 4px solid #4bc015;
+        }
+
+        .message-correct {
+            background-color: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+            animation: pulse 0.5s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .attempt-counter {
+            text-align: center;
+            padding: 0.8rem;
+            background-color: #f8f9fa;
+            border-radius: 0.8rem;
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+        }
+
+        .attempt-counter span {
+            font-weight: 700;
+            color: #70097e;
+            font-size: 1.3rem;
+        }
+
+        .history-section {
+            margin-top: 1rem;
+        }
+
+        .history-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-size: 1rem;
+        }
+
+        .guess-history {
+            list-style: none;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #e0e0e0;
+            border-radius: 0.8rem;
+            padding: 0.5rem;
+            background-color: #fafafa;
+        }
+
+        .guess-history li {
+            padding: 0.5rem;
+            margin: 0.3rem 0;
+            background-color: white;
+            border-radius: 0.5rem;
+            text-align: center;
+            font-weight: 500;
+            color: #555;
+            border: 1px solid #e0e0e0;
+            transition: all 0.2s ease;
+        }
+
+        .guess-history li:hover {
+            background-color: #f0f0f0;
+            transform: translateX(5px);
+        }
+
+        .guess-history li.empty-message {
+            color: #999;
+            font-style: italic;
+        }
+
+        @media (max-width: 550px) {
+            .game-container {
+                padding: 1.5rem;
+            }
+            h1 {
+                font-size: 1.5rem;
+            }
+            .guess-input {
+                font-size: 1rem;
+            }
+            .submit-btn {
+                padding: 0.8rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🔢 Number Guessing Game</h1>
+        <p class="instructions">🤔 I'm thinking of a number between <strong>1 and 100</strong>. Can you guess it?</p>
+
+        <div class="input-group">
+            <input type="number" id="guessInput" class="guess-input" placeholder="Enter your guess" min="1" max="100" step="1">
+            <button id="submitBtn" class="submit-btn">🎯 Submit Guess</button>
+        </div>
+
+        <div id="messageArea" class="message-area">
+            💡 Enter your first guess above!
+        </div>
+
+        <div class="attempt-counter">
+            📊 Attempts: <span id="attemptCount">0</span>
+        </div>
+
+        <div class="history-section">
+            <div class="history-title">📜 Guess History:</div>
+            <ul id="guessHistory" class="guess-history">
+                <li class="empty-message">No guesses yet. Start playing!</li>
+            </ul>
+        </div>
+
+        <button id="playAgainBtn" class="play-again-btn">🔄 Play Again</button>
+    </div>
+
+    <script>
+        let secretNumber = null;
+        let attempts = 0;
+        let gameActive = true;
+        let guessHistory = [];
+
+        const guessInput = document.getElementById('guessInput');
+        const submitBtn = document.getElementById('submitBtn');
+        const messageArea = document.getElementById('messageArea');
+        const attemptCountSpan = document.getElementById('attemptCount');
+        const guessHistoryList = document.getElementById('guessHistory');
+        const playAgainBtn = document.getElementById('playAgainBtn');
+
+        function generateSecretNumber() {
+            return Math.floor(Math.random() * 100) + 1;
+        }
+
+        function updateHistoryDisplay() {
+            guessHistoryList.innerHTML = '';
+            
+            if (guessHistory.length === 0) {
+                const emptyLi = document.createElement('li');
+                emptyLi.textContent = 'No guesses yet. Start playing!';
+                emptyLi.classList.add('empty-message');
+                guessHistoryList.appendChild(emptyLi);
+            } else {
+                guessHistory.forEach(guess => {
+                    const li = document.createElement('li');
+                    li.textContent = `🔍 ${guess}`;
+                    guessHistoryList.appendChild(li);
+                });
+                guessHistoryList.scrollTop = guessHistoryList.scrollHeight;
+            }
+        }
+
+        function updateMessage(message, type) {
+            messageArea.textContent = message;
+            messageArea.classList.remove('message-too-high', 'message-too-low', 'message-correct');
+            
+            switch(type) {
+                case 'high':
+                    messageArea.classList.add('message-too-high');
+                    break;
+                case 'low':
+                    messageArea.classList.add('message-too-low');
+                    break;
+                case 'correct':
+                    messageArea.classList.add('message-correct');
+                    break;
+            }
+        }
+
+        function updateAttemptCounter() {
+            attemptCountSpan.textContent = attempts;
+        }
+
+        function endGame() {
+            gameActive = false;
+            guessInput.disabled = true;
+            submitBtn.disabled = true;
+            guessInput.classList.add('winner');
+            playAgainBtn.style.display = 'block';
+        }
+
+        function resetGame() {
+            secretNumber = generateSecretNumber();
+            attempts = 0;
+            gameActive = true;
+            guessHistory = [];
+            
+            guessInput.value = '';
+            guessInput.disabled = false;
+            guessInput.classList.remove('winner');
+            submitBtn.disabled = false;
+            updateAttemptCounter();
+            updateHistoryDisplay();
+            
+            playAgainBtn.style.display = 'none';
+            updateMessage('🎲 New game started! Guess a number between 1 and 100.', 'neutral');
+            guessInput.focus();
+        }
+
+        function checkGuess() {
+            if (!gameActive) {
+                updateMessage('Game over! Click "Play Again" to start a new game.', 'neutral');
+                return;
+            }
+            
+            let guessValue = guessInput.value.trim();
+            
+            if (guessValue === '') {
+                updateMessage('⚠️ Please enter a number between 1 and 100!', 'neutral');
+                return;
+            }
+            
+            const guess = Number(guessValue);
+            
+            if (isNaN(guess) || guess < 1 || guess > 100) {
+                updateMessage('❌ Please enter a valid number between 1 and 100!', 'neutral');
+                return;
+            }
+            
+            if (!Number.isInteger(guess)) {
+                updateMessage('🔢 Please enter a whole number (no decimals)!', 'neutral');
+                return;
+            }
+            
+            attempts++;
+            updateAttemptCounter();
+            
+            guessHistory.push(guess);
+            updateHistoryDisplay();
+            
+            if (guess === secretNumber) {
+                updateMessage(`🎉 CORRECT! 🎉 Congratulations! You found the number ${secretNumber} in ${attempts} ${attempts === 1 ? 'attempt' : 'attempts'}! 🎉`, 'correct');
+                endGame();
+            } else if (guess > secretNumber) {
+                updateMessage(`📈 Too high! ${guess} is above the secret number. Try a lower number!`, 'high');
+                guessInput.value = '';
+                guessInput.focus();
+            } else {
+                updateMessage(`📉 Too low! ${guess} is below the secret number. Try a higher number!`, 'low');
+                guessInput.value = '';
+                guessInput.focus();
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && gameActive && submitBtn.disabled === false) {
+                checkGuess();
+            }
+        }
+
+        function initGame() {
+            secretNumber = generateSecretNumber();
+            attempts = 0;
+            gameActive = true;
+            guessHistory = [];
+            updateAttemptCounter();
+            updateHistoryDisplay();
+            updateMessage('💡 I\'ve picked a secret number between 1 and 100. Start guessing!', 'neutral');
+            guessInput.focus();
+        }
+
+        submitBtn.addEventListener('click', checkGuess);
+        playAgainBtn.addEventListener('click', resetGame);
+        guessInput.addEventListener('keypress', handleKeyPress);
+        
+        initGame();
+    </script>
+</body>
+</html>
